@@ -258,6 +258,15 @@
   </nav>
 </header>
 <script>
+/* ---------------- Visit counts ----------------
+   GoatCounter (no cookies, no names), on the shared puebloeats dashboard.
+   The page counts as /ndnbingo/ whether it's opened at ndnbingocaller.pages.dev
+   or on github.io; actions count as ndnbingo/<action>. Never send anything typed
+   by the person here (set names, words, custom patterns). */
+window.goatcounter = { path: () => '/ndnbingo/' };
+function countUse(action, title){
+  try { window.goatcounter?.count?.({ path:'ndnbingo/'+action, title:'NDN Bingo: '+title, event:true }); } catch(e){}
+}
 /* ---------------- Themes ----------------
    To add one: copy a block, give it a new key, name, colors and motif.
    Colors: page, panel, panel2, line (borders), text, muted, dark (title bar),
@@ -312,6 +321,7 @@ function applyTheme(key){
   sel.addEventListener('change', () => {
     applyTheme(sel.value);
     try { localStorage.setItem(THEME_KEY, sel.value); } catch(e){}
+    countUse('theme-'+sel.value, 'Theme: '+THEMES[sel.value].name);
   });
 }
 </script>
@@ -324,7 +334,7 @@ function applyTheme(key){
     <svg class="about-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M0 28h40v-7h-6v-7h-6V7H12v7H6v7H0z" style="fill:var(--gold)"/><path d="M6 21h28v-7h-6V7H12v7H6z" style="fill:var(--accent2)"/><path d="M12 14h16V7H12z" style="fill:var(--accent)"/></svg>
     <div>
       <p>NDN Bingo Caller was made by <strong>Will</strong>, from <strong>Kewa</strong>, for Native communities to use at family nights, feasts, fundraisers and community bingos. It's free to use.</p>
-      <p>It works on a laptop, tablet or phone. Hook it up to a speaker or projector and let it call. Everything stays on your device.</p>
+      <p>It works on a laptop, tablet or phone. Hook it up to a speaker or projector and let it call. Your cards, word lists and settings stay on your device. The site only counts visits and basic use, like games started, with no names.</p>
       <p>Questions or ideas? Contact Will at <a href="mailto:wpacheco@unm.edu" style="color:var(--accent-text);">wpacheco@unm.edu</a>.</p>
       <p><strong>Want to help out?</strong> The caller is free and always will be. If you'd like to chip in, you can send a donation on Cash App: <a href="https://cash.app/$WillPachecoClay" target="_blank" rel="noopener" style="color:var(--accent-text);font-weight:700;">$WillPachecoClay</a></p>
       <p class="hint">Built with help from Claude, an AI assistant made by Anthropic.</p>
@@ -1115,6 +1125,7 @@ function drawNext(){
   const randIdx = Math.floor(Math.random()*game.pool.length);
   const termIdx = game.pool.splice(randIdx,1)[0];
   game.called.push(termIdx);
+  if(game.called.length===1) countUse('game-started', 'Game started');
   announce(set, termIdx);
 }
 
@@ -1499,6 +1510,7 @@ document.getElementById('generateCardsBtn').addEventListener('click', ()=>{
       }
       preview.appendChild(renderCardDOM(cardData, set.name, i+1));
     }
+    countUse('cards-made', 'Cards made');
   }catch(err){
     toast(err.message);
   }
@@ -1523,7 +1535,7 @@ function renderCardDOM(cardData, setName, cardNum){
   return wrap;
 }
 
-document.getElementById('printCardsBtn').addEventListener('click', ()=> window.print());
+document.getElementById('printCardsBtn').addEventListener('click', ()=>{ countUse('cards-printed', 'Cards printed'); window.print(); });
 
 /* ---------------- Vocabulary set management ---------------- */
 function renderSetList(){
@@ -2275,5 +2287,6 @@ function toast(msg){
   toastTimer = setTimeout(()=>el.classList.remove('show'), 3000);
 }
 </script>
+<script data-goatcounter="https://puebloeats.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
